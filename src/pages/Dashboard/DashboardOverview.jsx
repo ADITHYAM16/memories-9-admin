@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import CountUp from 'react-countup';
-import { Building2, CalendarCheck, Crown, IndianRupee, MessageSquareQuote, Users } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, ClipboardList, IndianRupee, Users } from 'lucide-react';
 import { getDashboardData, RANGE_OPTIONS } from '../../data/dashboardData.js';
 import { container, fadeUp } from '../../utils/motion.js';
-import { inr, num } from '../../utils/format.js';
+import { inr } from '../../utils/format.js';
 import FilterDropdown from '../../components/common/FilterDropdown.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
 import RevenueChart from '../../components/charts/RevenueChart.jsx';
@@ -13,7 +12,7 @@ import ActivityTimeline from '../../components/dashboard/ActivityTimeline.jsx';
 import RecentTransactions from '../../components/dashboard/RecentTransactions.jsx';
 import BusinessPerformance from '../../components/dashboard/BusinessPerformance.jsx';
 
-const ICONS = { users: Users, businesses: Building2, bookings: CalendarCheck, revenue: IndianRupee, enquiries: MessageSquareQuote, subs: Crown };
+const ICONS = { users: Users, bookings: CalendarCheck, newOrders: ClipboardList, completed: CheckCircle2, revenue: IndianRupee };
 
 export default function DashboardOverview() {
   const [range, setRange] = useState('Last 30 Days');
@@ -40,9 +39,9 @@ export default function DashboardOverview() {
         </div>
       </motion.div>
 
-      <div className="mb-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mb-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {data.kpis.map((k) => (
-          <StatCard key={k.key} title={k.title} value={k.value} growth={k.growth} currency={k.currency} icon={ICONS[k.key]} />
+          <StatCard key={k.key} title={k.title} value={k.value} growth={k.growth} currency={k.currency} accent={k.accent} icon={ICONS[k.key]} />
         ))}
       </div>
 
@@ -63,15 +62,6 @@ export default function DashboardOverview() {
           <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-purple" />Previous</span>
         </div>
       </motion.section>
-
-      <div className="mb-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {data.platform.map((p) => (
-          <motion.div key={p.title} variants={fadeUp} className="card p-5" style={{ borderTop: `3px solid ${p.color}` }}>
-            <p className="text-sm text-muted">{p.title}</p>
-            <p className="mt-1 text-2xl font-semibold"><CountUp end={Math.round(p.value)} duration={1.4} formattingFn={num} preserveValue /></p>
-          </motion.div>
-        ))}
-      </div>
 
       <div className="mb-5 grid gap-5 lg:grid-cols-2">
         <motion.section variants={fadeUp} className="card p-5"><h3 className="mb-4 text-base font-semibold">Booking Status</h3><DonutChart data={data.bookingStatus} /></motion.section>

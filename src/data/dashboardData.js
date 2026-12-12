@@ -24,21 +24,14 @@ export function getDashboardData(range, customDays = 14) {
 
   return {
     kpis: [
+      { key: 'newOrders', title: 'New Orders', value: 184 * f, growth: 9.8, accent: 'blue' },
+      { key: 'bookings', title: 'Total Bookings', value: 3860 * f, growth: 15.3, accent: 'orange' },
+      { key: 'completed', title: 'Completed', value: 342 * Math.max(f, 0.3), growth: 14.2, accent: 'green' },
       { key: 'users', title: 'Total Users', value: 12480, growth: 12.4 },
-      { key: 'businesses', title: 'Active Businesses', value: 1240, growth: 8.1 },
-      { key: 'bookings', title: 'Total Bookings', value: 3860 * f, growth: 15.3 },
       { key: 'revenue', title: 'Total Revenue', value: 845600 * f, growth: 18.7, currency: true },
-      { key: 'enquiries', title: 'Pending Enquiries', value: 248 * f, growth: -3.2 },
-      { key: 'subs', title: 'Active Subscriptions', value: 2450, growth: 6.9 },
     ],
     revenue, currentTotal, previousTotal,
     growth: ((currentTotal / previousTotal - 1) * 100).toFixed(1),
-    platform: [
-      { title: 'Total Projects', value: 480 * Math.max(f, 0.3), color: '#3B82F6' },
-      { title: 'Completed Projects', value: 342 * Math.max(f, 0.3), color: '#2E9D70' },
-      { title: 'Pending Projects', value: 96 * Math.max(f, 0.3), color: '#F59E0B' },
-      { title: 'Cancelled Projects', value: 42 * Math.max(f, 0.3), color: '#EF4444' },
-    ],
     bookingStatus: [
       { name: 'Completed', value: 62, color: '#2E9D70' },
       { name: 'Pending', value: 24, color: '#F59E0B' },

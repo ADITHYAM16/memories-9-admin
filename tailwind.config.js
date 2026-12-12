@@ -3,7 +3,7 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+      fontFamily: { sans: ['Inter', 'sans-serif'] },
       colors: {
         gold: '#C5A46D', activeNav: '#F3E5D0', beige: '#FAF9F6',
         cardBorder: '#EAE5DC', headerBorder: '#E5E7EB',

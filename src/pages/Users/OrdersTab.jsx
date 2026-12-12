@@ -254,7 +254,7 @@ export default function OrdersTab() {
               >
                 {rmList.map((rm) => (
                   <option key={rm.id} value={rm.id}>
-                    {rm.name} — {rm.region || 'General'} ({rm.status || 'Working'})
+                    {rm.name} — {rm.region || 'General'}
                   </option>
                 ))}
               </select>

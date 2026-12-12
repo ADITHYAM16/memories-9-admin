@@ -14,8 +14,14 @@ export default function AdminLayout() {
       <AdminSidebar open={open} onClose={() => setOpen(false)} />
       <div className="lg:pl-64">
         <AdminHeader onMenu={() => setOpen(true)} />
-        <main className="mx-auto max-w-[1500px] p-4 sm:p-8">
-          <motion.div key={pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
+        <main className="mx-auto max-w-[1500px] p-4 sm:p-8" style={{ perspective: 1400 }}>
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, rotateY: -35, scale: 0.98 }}
+            animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
+          >
             <Outlet />
           </motion.div>
         </main>

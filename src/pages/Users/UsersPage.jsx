@@ -4,7 +4,6 @@ import { PRODUCT_MANAGERS, RELATIONSHIP_MANAGERS } from '../../data/team.js';
 import useLocalStorage from '../../hooks/useLocalStorage.js';
 import { downloadCsv, toCsv } from '../../utils/csv.js';
 import SearchBar from '../../components/common/SearchBar.jsx';
-import StatusBadge from '../../components/common/StatusBadge.jsx';
 import Modal from '../../components/common/Modal.jsx';
 
 const TABS = [
@@ -12,7 +11,6 @@ const TABS = [
   { key: 'pm', label: 'Product Manager', icon: Briefcase },
 ];
 
-const WORKING_STATUSES = ['Working', 'On Leave', 'Inactive'];
 const DELIVERED_COLUMNS = ['Username', 'Product', 'Price', 'Address'];
 
 export default function UsersPage() {
@@ -28,10 +26,10 @@ export default function UsersPage() {
   const [form, setForm] = useState({
     userId: '',
     name: '',
+    email: '',
     password: '',
     role: 'Relationship Manager',
     region: '',
-    status: 'Working',
   });
 
   const togglePassword = (id) => {
@@ -45,9 +43,9 @@ export default function UsersPage() {
     return list.filter(
       (m) =>
         m.name.toLowerCase().includes(query) ||
+        (m.email || '').toLowerCase().includes(query) ||
         m.userId.toLowerCase().includes(query) ||
-        m.role.toLowerCase().includes(query) ||
-        (m.status || 'Working').toLowerCase().includes(query)
+        m.role.toLowerCase().includes(query)
     );
   }, [list, q]);
 
@@ -57,27 +55,27 @@ export default function UsersPage() {
     setForm({
       userId: `${prefix}-${nextNum}`,
       name: '',
+      email: '',
       password: '',
       role: activeTab === 'rm' ? 'Relationship Manager' : 'Product Manager',
       region: '',
-      status: 'Working',
     });
     setAddOpen(true);
   };
 
   const saveNewMember = (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.userId.trim() || !form.password.trim()) return;
+    if (!form.name.trim() || !form.email.trim() || !form.userId.trim() || !form.password.trim()) return;
 
     if (activeTab === 'rm') {
       const newRm = {
         id: `rm-${Date.now()}`,
         userId: form.userId.trim(),
         name: form.name.trim(),
+        email: form.email.trim(),
         password: form.password.trim(),
         role: form.role.trim() || 'Relationship Manager',
         region: form.region.trim() || 'General',
-        status: form.status,
         tasks: [],
       };
       setRms((prev) => [newRm, ...prev]);
@@ -86,9 +84,9 @@ export default function UsersPage() {
         id: `pm-${Date.now()}`,
         userId: form.userId.trim(),
         name: form.name.trim(),
+        email: form.email.trim(),
         password: form.password.trim(),
         role: form.role.trim() || 'Product Manager',
-        status: form.status,
         deliveredThisWeek: 0,
         deliveredThisMonth: 0,
         totalRevenue: '₹0',
@@ -104,16 +102,16 @@ export default function UsersPage() {
     setForm({
       userId: member.userId,
       name: member.name,
+      email: member.email || '',
       password: member.password,
       role: member.role,
       region: member.region || '',
-      status: member.status || 'Working',
     });
   };
 
   const saveEditMember = (e) => {
     e.preventDefault();
-    if (!editMember || !form.name.trim() || !form.password.trim()) return;
+    if (!editMember || !form.name.trim() || !form.email.trim() || !form.password.trim()) return;
 
     const updater = (prev) =>
       prev.map((m) =>
@@ -121,10 +119,10 @@ export default function UsersPage() {
           ? {
               ...m,
               name: form.name.trim(),
+              email: form.email.trim(),
               password: form.password.trim(),
               role: form.role.trim() || m.role,
               region: activeTab === 'rm' ? form.region.trim() || m.region : m.region,
-              status: form.status,
             }
           : m
       );
@@ -184,7 +182,7 @@ export default function UsersPage() {
           className="max-w-md"
           value={q}
           onChange={setQ}
-          placeholder={`Search ${activeTab === 'rm' ? 'relationship managers' : 'product managers'} by name, ID or status…`}
+          placeholder={`Search ${activeTab === 'rm' ? 'relationship managers' : 'product managers'} by name, email or ID…`}
         />
       </div>
 
@@ -194,7 +192,6 @@ export default function UsersPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((member) => {
             const isPwVisible = Boolean(visiblePasswords[member.id]);
-            const memberStatus = member.status || 'Working';
             return (
               <div key={member.id} className="card flex flex-col justify-between p-5">
                 <div>
@@ -203,7 +200,9 @@ export default function UsersPage() {
                       <span className="text-xs font-medium text-muted">{member.userId}</span>
                       <h3 className="text-base font-semibold text-ink">{member.name}</h3>
                     </div>
-                    <StatusBadge status={memberStatus} />
+                    <span className="rounded-full bg-activeNav px-2.5 py-0.5 text-xs font-medium text-ink">
+                      {member.role}
+                    </span>
                   </div>
 
                   <div className="space-y-2 rounded-xl bg-beige p-3.5 text-xs">
@@ -214,6 +213,10 @@ export default function UsersPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-muted">Name</span>
                       <span className="font-medium text-ink">{member.name}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted">Email ID</span>
+                      <span className="truncate font-medium text-ink">{member.email || '—'}</span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-muted">Password</span>
@@ -306,6 +309,17 @@ export default function UsersPage() {
             />
           </label>
           <label className="block text-xs font-medium text-muted">
+            Email ID
+            <input
+              required
+              type="email"
+              className="input mt-1"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="e.g. name@memories9.com"
+            />
+          </label>
+          <label className="block text-xs font-medium text-muted">
             Password
             <input
               required
@@ -335,18 +349,6 @@ export default function UsersPage() {
               />
             </label>
           )}
-          <label className="block text-xs font-medium text-muted">
-            Working Status
-            <select
-              className="input mt-1"
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-            >
-              {WORKING_STATUSES.map((st) => (
-                <option key={st} value={st}>{st}</option>
-              ))}
-            </select>
-          </label>
         </form>
       </Modal>
 
@@ -371,6 +373,16 @@ export default function UsersPage() {
                 className="input mt-1"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            </label>
+            <label className="block text-xs font-medium text-muted">
+              Email ID
+              <input
+                required
+                type="email"
+                className="input mt-1"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
             </label>
             <label className="block text-xs font-medium text-muted">
@@ -401,18 +413,6 @@ export default function UsersPage() {
                 />
               </label>
             )}
-            <label className="block text-xs font-medium text-muted">
-              Working Status
-              <select
-                className="input mt-1"
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
-              >
-                {WORKING_STATUSES.map((st) => (
-                  <option key={st} value={st}>{st}</option>
-                ))}
-              </select>
-            </label>
           </form>
         )}
       </Modal>

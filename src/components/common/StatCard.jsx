@@ -4,11 +4,19 @@ import { TrendingDown, TrendingUp } from 'lucide-react';
 import { fadeUp } from '../../utils/motion.js';
 import { inr, num } from '../../utils/format.js';
 
-export default function StatCard({ title, value, growth, icon: Icon, currency = false, comparison = 'vs previous period' }) {
+const ACCENTS = {
+  blue: { card: '!bg-info/10 border-info/25 border-t-[3px] border-t-info', icon: 'border-info/30 bg-white/80 text-info' },
+  orange: { card: '!bg-warning/10 border-warning/25 border-t-[3px] border-t-warning', icon: 'border-warning/30 bg-white/80 text-warning' },
+  green: { card: '!bg-success/10 border-success/25 border-t-[3px] border-t-success', icon: 'border-success/30 bg-white/80 text-success' },
+  default: { card: '', icon: 'border-cardBorder bg-beige text-gold' },
+};
+
+export default function StatCard({ title, value, growth, icon: Icon, currency = false, accent = 'default', comparison = 'vs previous period' }) {
   const up = growth >= 0;
+  const theme = ACCENTS[accent] || ACCENTS.default;
   return (
-    <motion.div variants={fadeUp} whileHover={{ y: -3 }} className="card group flex items-start gap-4 p-5">
-      <div className="grid h-11 w-11 flex-none place-items-center rounded-full border border-cardBorder bg-beige text-gold transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+    <motion.div variants={fadeUp} whileHover={{ y: -3 }} className={`card group flex items-start gap-4 p-5 ${theme.card}`}>
+      <div className={`grid h-11 w-11 flex-none place-items-center rounded-full border transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${theme.icon}`}>
         <Icon size={20} />
       </div>
       <div className="min-w-0">
